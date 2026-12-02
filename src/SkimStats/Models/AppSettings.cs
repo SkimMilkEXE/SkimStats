@@ -55,4 +55,10 @@ public partial class AppSettings : ObservableObject
 
     // launch on windows startup isn't here, the registry is the source of truth for that
     [ObservableProperty] public partial bool StartMinimized { get; set; }
+
+    // opt-in prompt to share a steam game's fps with skimlobby after it closes
+    [ObservableProperty] public partial bool ShareBenchmarks { get; set; }
+
+    // random id made the first time a share prompt opens, never derived from hardware
+    public string InstallId { get; set; } = "";
 }

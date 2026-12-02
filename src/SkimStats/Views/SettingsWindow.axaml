@@ -275,6 +275,20 @@
                 </Border>
             </StackPanel>
 
+            <!-- opt-in, nothing is sent without clicking share in the prompt -->
+            <StackPanel>
+                <TextBlock Classes="section" Text="SkimLobby" />
+                <Border Classes="card">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Ask to share FPS results after a game" TextWrapping="Wrap" />
+                            <TextBlock Classes="hint" Text="Steam games only, needs FPS turned on. You see exactly what's sent, and nothing goes out unless you click Share." />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.ShareBenchmarks}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
         </StackPanel>
     </ScrollViewer>
 

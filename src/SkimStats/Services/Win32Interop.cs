@@ -118,6 +118,47 @@ public static class Win32Interop
         return CoversMonitor(window, info.Monitor);
     }
 
+    // pixel size of the monitor the window in front is on, e.g. (2560, 1440)
+    public static (int Width, int Height)? ForegroundMonitorSize()
+    {
+        var hwnd = GetForegroundWindow();
+        var info = new MonitorInfo { Size = (uint)Marshal.SizeOf<MonitorInfo>() };
+        if (hwnd == IntPtr.Zero || !GetMonitorInfo(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), ref info))
+            return null;
+        return (info.Monitor.Right - info.Monitor.Left, info.Monitor.Bottom - info.Monitor.Top);
+    }
+
+    // full exe path of a process, works on elevated and anti-cheat protected games where Process.MainModule fails
+    public static string? ProcessPath(int pid)
+    {
+        var handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
+        if (handle == IntPtr.Zero)
+            return null;
+        try
+        {
+            var buffer = new System.Text.StringBuilder(1024);
+            uint size = (uint)buffer.Capacity;
+            return QueryFullProcessImageName(handle, 0, buffer, ref size) ? buffer.ToString() : null;
+        }
+        finally
+        {
+            CloseHandle(handle);
+        }
+    }
+
+    private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr OpenProcess(uint access, bool inheritHandle, uint processId);
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode, EntryPoint = "QueryFullProcessImageNameW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool QueryFullProcessImageName(IntPtr process, uint flags, System.Text.StringBuilder name, ref uint size);
+
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr handle);
+
     public static bool CoversMonitor(Rect window, Rect monitor) =>
         window.Left <= monitor.Left && window.Top <= monitor.Top &&
         window.Right >= monitor.Right && window.Bottom >= monitor.Bottom;

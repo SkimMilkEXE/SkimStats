@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SkimStats.ViewModels"
+        x:Class="SkimStats.Views.SharePromptWindow"
+        x:DataType="vm:SharePromptViewModel"
+        Icon="/Assets/app-icon.ico"
+        Title="Share with SkimLobby?"
+        Width="460"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen">
+
+    <StackPanel Margin="20" Spacing="14">
+
+        <StackPanel Spacing="2">
+            <TextBlock Text="{Binding GameName}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Classes="hint" Text="{Binding Summary}" />
+        </StackPanel>
+
+        <TextBlock TextWrapping="Wrap"
+                   Text="Share this session's FPS with SkimLobby so other players can see how the game runs on their hardware? No account, no name, nothing else from your PC." />
+
+        <Grid ColumnDefinitions="*,160">
+            <TextBlock Text="Graphics preset (optional)" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding PresetOptions}" SelectedItem="{Binding SelectedPreset}" />
+        </Grid>
+
+        <!-- every field in the request body, built from the json itself -->
+        <StackPanel Spacing="6">
+            <TextBlock Text="Exactly what will be sent:" FontWeight="SemiBold" />
+            <Border Classes="card">
+                <ItemsControl ItemsSource="{Binding Fields}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SentField">
+                            <Grid ColumnDefinitions="140,*" Margin="0,1">
+                                <TextBlock Text="{Binding Name}" Opacity="0.65" />
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+            <TextBlock Classes="hint"
+                       Text="The install ID is random and made by SkimStats. SkimLobby only stores a hash of it, to limit spam." />
+        </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+            <Button Content="Open the game on SkimLobby" Command="{Binding OpenGamePageCommand}" IsVisible="{Binding IsShared}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="{Binding CloseText}" Click="OnClose" />
+            <Button Content="Share" Classes="accent" Command="{Binding ShareCommand}" />
+        </StackPanel>
+
+    </StackPanel>
+</Window>

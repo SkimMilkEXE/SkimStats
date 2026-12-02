@@ -86,6 +86,9 @@ public partial class App : Application
                 _overlay.Show();
                 // once a second is plenty, the stats tick already runs at that rate
                 _sampler.SnapshotTaken += _ => UpdateOverlayVisibility();
+
+                if (OperatingSystem.IsWindows() && _fps is not null)
+                    StartBenchmarkRecorder(_sampler, _fps);
             }
 
             if (OperatingSystem.IsWindows())
@@ -238,6 +241,28 @@ public partial class App : Application
             _overlay.Show();
         else if (!show && _overlay.IsVisible)
             _overlay.Hide();
+    }
+
+    // records steam game sessions while sharing is on, then asks before sending anything
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private void StartBenchmarkRecorder(StatsSampler sampler, FpsMonitor fps)
+    {
+        var recorder = new BenchmarkRecorder(fps, new SteamLibrary());
+        recorder.SessionEnded += ShowSharePrompt;
+        sampler.SnapshotTaken += _ =>
+            recorder.Tick(_settings.ShareBenchmarks && fps.Status == FpsStatus.Running, Win32Interop.ForegroundProcessId());
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private void ShowSharePrompt(BenchmarkSession session)
+    {
+        // made once, the first time there's something to share
+        if (string.IsNullOrEmpty(_settings.InstallId))
+        {
+            _settings.InstallId = Guid.NewGuid().ToString();
+            SettingsService.Save(_settings);
+        }
+        new SharePromptWindow { DataContext = new SharePromptViewModel(session, _settings.InstallId) }.Show();
     }
 
     private static ForegroundApp? ForegroundApp() =>

@@ -47,6 +47,9 @@ public sealed class FpsMonitor : IDisposable
     // raised on a background thread, listeners must hop to the ui thread themselves
     public event Action? StatusChanged;
 
+    // every frame as (process id, frame time ms), raised on presentmon's thread so keep handlers tiny
+    public event Action<int, double>? FrameArrived;
+
     // admins can always read the events, everyone else needs the performance log users group
     // (group changes only show up in the token after signing out and back in)
     public static bool HasPermission
@@ -312,6 +315,7 @@ public sealed class FpsMonitor : IDisposable
             while (frames.Times.Peek().TimeMs < timeMs - LowWindowMs)
                 frames.Times.Dequeue();
         }
+        FrameArrived?.Invoke(pid, frameMs);
     }
 
     private void OnExited()
