@@ -23,6 +23,7 @@
 - **Customizable**: pick the stats, corner or drag-to-place position, monitor, size, font, color and background opacity
 - **Global hotkey** (`Ctrl+Shift+O` by default) and a tray icon
 - Starts minimized and can launch with Windows
+- **Share your FPS with SkimLobby** (optional, off by default): after a Steam game closes, send that session's FPS and hardware so other players can see how the game runs
 - **Light on resources**: the overlay uses well under 1% CPU
 
 <p align="center">
@@ -44,6 +45,25 @@ Windows SmartScreen may warn you because the exe isn't code-signed. Click **More
 The overlay is a normal window that sits on top of the game. SkimStats doesn't inject DLLs, hook DirectX or Vulkan, or touch the game's memory. FPS comes from frame events that Windows already logs (ETW), read by Intel's PresentMon.
 
 The one exception is the optional **CPU temperature** (see below). It uses a kernel driver, and some anti-cheats don't like that. It's off by default.
+
+## Sharing benchmarks with SkimLobby
+
+SkimStats can help other players see how a game runs on their hardware by sharing your results with [SkimLobby](https://skimlobby.com). It's **off by default**, and nothing is ever sent without you clicking **Share**.
+
+To turn it on, open **Settings** and switch on **Ask to share FPS results after a game** under **SkimLobby**. It needs FPS turned on, and only works for games installed through Steam. Switch it off again in the same place.
+
+When a Steam game closes after at least a minute of play, a small window shows the game, how long you played, and an optional graphics preset picker. It lists every field that will be sent, with its value:
+
+- **Game**: the Steam app ID
+- **Hardware**: your GPU and CPU names, total RAM in GB, and the game's screen resolution
+- **Performance**: average FPS, 1% low FPS, and how many seconds were measured
+- **Preset**: only if you pick one
+- **SkimStats version**
+- **Install ID**: a random ID made by SkimStats the first time the prompt opens. It isn't based on your hardware or accounts, and SkimLobby only stores a hash of it, to limit spam.
+
+No name, Steam account, file paths or list of running apps is sent. There's no account or login.
+
+Only time with the game in front and drawing frames counts. Time spent alt-tabbed, minimized or on a frozen loading screen is left out, so it doesn't pull the average down. You can share up to 20 sessions a day.
 
 ## Notes and limits
 
@@ -69,14 +89,15 @@ dotnet test                          # run the tests
 - Win32 interop for click-through windows, global hotkeys and foreground-app detection
 - Performance counters, `GlobalMemoryStatusEx`, network interface stats and D3DKMT (GPU temperature)
 - [PresentMon](https://github.com/GameTechDev/PresentMon) for FPS and [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) for CPU temperature
-- xUnit tests for the core logic (ring buffer, formatting, network rates, hotkeys, frame stats, overlay show/hide rules)
+- Steam app lookup from Steam's local library files (`libraryfolders.vdf`, `appmanifest_*.acf`), no network
+- xUnit tests for the core logic (ring buffer, formatting, network rates, hotkeys, frame stats, overlay show/hide rules, benchmark histogram, Steam file parsing and upload checks)
 
 ```
 src/SkimStats/
   Models/       settings and stat snapshots
-  Services/     stat readers, sampler, hotkeys, win32 interop, fps monitor
-  ViewModels/   main, overlay and settings view models
-  Views/        main window, overlay, settings
+  Services/     stat readers, sampler, hotkeys, win32 interop, fps monitor, skimlobby sharing
+  ViewModels/   main, overlay, settings and share prompt view models
+  Views/        main window, overlay, settings, share prompt
   Controls/     sparkline
 tests/SkimStats.Tests/
 ```
